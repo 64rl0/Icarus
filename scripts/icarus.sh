@@ -30,17 +30,38 @@ log_filepath="${project_root_dir_abs}/log/icarus.log"
 declare -r log_filepath
 
 # Setting up the environment variables.
-# Are we in the icarus development environment?
-if [[ "$(pwd)" =~ _Projects\/Icarus ]]; then
+# Managed (production) installs: the only checkouts that `icarus --update`
+# may reset or that may install their own runtime. Any other checkout is a
+# development one, wherever it is cloned. Add new prod locations here.
+prod_install_dirs=("${HOME}/.icarus")
+
+# What is the repo's root? the repo we are currently in.
+cwd_repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" || cwd_repo_root=""
+
+# Is the given (absolute, resolved) directory one of the prod installs?
+function is_prod_install() {
+    local prod_dir prod_dir_abs
+    for prod_dir in "${prod_install_dirs[@]}"; do
+        prod_dir_abs="$(realpath -- "${prod_dir}" 2>/dev/null)" || continue
+        if [[ -n "${prod_dir_abs}" && "${1}" == "${prod_dir_abs}" ]]; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+# Is the running icarus the development environment icarus?
+if is_prod_install "${project_root_dir_abs}"; then
+    IS_ICARUS_DEV=false
+else
+    IS_ICARUS_DEV=true
+fi
+# Are we in the icarus development environment? i.e. inside an icarus
+# repo (one that has scripts/icarus.sh) that is not a prod install.
+if [[ -f "${cwd_repo_root}/scripts/icarus.sh" ]] && ! is_prod_install "${cwd_repo_root}"; then
     ICARUS_ENV="dev"
 else
     ICARUS_ENV="prod"
-fi
-# Is the running icarus the development environment icarus?
-if [[ "${project_root_dir_abs}" =~ _Projects\/Icarus ]]; then
-    IS_ICARUS_DEV=true
-else
-    IS_ICARUS_DEV=false
 fi
 declare -r -x ICARUS_ENV
 declare -r -x IS_ICARUS_DEV
@@ -53,7 +74,7 @@ fi
 
 # Check if the --update option is called.
 if [[ "$1" == '--update' ]]; then
-    if [[ "${ICARUS_ENV}" == "dev" ]]; then
+    if [[ "${IS_ICARUS_DEV}" == true ]]; then
         echo -e "${bg_red}${bold_black}[WARNING]${end}"
         echo -e " You are about to run ${red}git reset --hard${end} in the development environment!"
         echo -e " Operation Interrupted! Only available in PROD!"
@@ -80,7 +101,7 @@ fi
 
 # Ensure the virtual environment exists.
 if [ ! -x "${python_interpreter_abs}" ]; then
-    if [[ "${ICARUS_ENV}" == "dev" ]]; then
+    if [[ "${IS_ICARUS_DEV}" == true ]]; then
         echo -e "${bg_red}${bold_black}[WARNING]${end}"
         echo -e " Operation Interrupted! Only available in PROD!"
         echo -e " Use make build-runtime in dev!"
