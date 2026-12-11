@@ -1079,9 +1079,10 @@
             <span class="n">tmp_py_v</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">':'</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">short_version</span><span class="p">,</span> <span class="n">full_version</span><span class="p">]))</span>
 
         <span class="c1"># Python default always stays at index 0</span>
-        <span class="n">ib_arg</span><span class="o">.</span><span class="n">python_versions</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">tmp_py_v</span> <span class="k">if</span> <span class="n">v</span> <span class="o">==</span> <span class="n">def_v</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span>
-            <span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">tmp_py_v</span> <span class="k">if</span> <span class="n">v</span> <span class="o">!=</span> <span class="n">def_v</span>
-        <span class="p">]</span>
+        <span class="n">ib_arg</span><span class="o">.</span><span class="n">python_versions</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">tmp_py_v</span> <span class="k">if</span> <span class="n">v</span> <span class="o">==</span> <span class="n">def_v</span><span class="p">]</span>
+            <span class="o">+</span> <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">tmp_py_v</span> <span class="k">if</span> <span class="n">v</span> <span class="o">!=</span> <span class="n">def_v</span><span class="p">]</span>
+        <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_find_project_root_dir</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>

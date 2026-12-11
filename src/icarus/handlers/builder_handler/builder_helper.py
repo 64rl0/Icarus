@@ -986,9 +986,10 @@ def _normalize_and_set_python_version(ib_arg: IcarusBuilderArg) -> None:
             tmp_py_v.append(':'.join([short_version, full_version]))
 
         # Python default always stays at index 0
-        ib_arg.python_versions = [v for v in tmp_py_v if v == def_v] + [
-            v for v in tmp_py_v if v != def_v
-        ]
+        ib_arg.python_versions = (
+            [v for v in tmp_py_v if v == def_v]
+            + [v for v in tmp_py_v if v != def_v]
+        )
 
 
 def _find_project_root_dir() -> str:
