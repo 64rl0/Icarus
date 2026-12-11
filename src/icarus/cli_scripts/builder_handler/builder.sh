@@ -863,10 +863,10 @@ function run_readthedocs() {
         '#' \
         '' \
         >"${filepath}" || {
-        echo_error "Failed to create '${filepath}'."
-        readthedocs_summary_status="${failed}"
-        exit_code=1
-    }
+            echo_error "Failed to create '${filepath}'."
+            readthedocs_summary_status="${failed}"
+            exit_code=1
+        }
 
     "${PYTHONBIN}" -m pip freeze | sed '/ @ file:\/\//d' >>"${filepath}" || {
         echo_error "Failed to generate '${filepath}'."
@@ -965,11 +965,11 @@ function run_pypi() {
         --password "${ICARUS_PYPI_TEST_API_TOKEN}" \
         --verbose \
         "${artifacts_root}/${package_name_snake_case}"*.{tar.gz,whl} || {
-        echo_error "Failed to upload artifacts to TEST PyPi."
-        pypi_summary_status="${failed}"
-        exit_code=1
-        return
-    }
+            echo_error "Failed to upload artifacts to TEST PyPi."
+            pypi_summary_status="${failed}"
+            exit_code=1
+            return
+        }
     echo
 
     # Upload artifacts to PROD PyPi
@@ -979,10 +979,10 @@ function run_pypi() {
         --password "${ICARUS_PYPI_PROD_API_TOKEN}" \
         --verbose \
         "${artifacts_root}/${package_name_snake_case}"*.{tar.gz,whl} || {
-        echo_error "Failed to upload artifacts to PROD PyPi."
-        pypi_summary_status="${failed}"
-        exit_code=1
-    }
+            echo_error "Failed to upload artifacts to PROD PyPi."
+            pypi_summary_status="${failed}"
+            exit_code=1
+        }
     echo
 }
 

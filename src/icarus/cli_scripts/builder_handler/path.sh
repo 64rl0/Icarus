@@ -479,9 +479,9 @@ function install_python_runtime() {
         "python_pkg_download_url=${python_pkg_download_url}" \
         "runtime_root=${runtime_root}/CPython/${python_full_version}" \
         >"${build_info_file}" || {
-        echo_error "Failed to create '${build_info_file}'."
-        exit_code=1
-    }
+            echo_error "Failed to create '${build_info_file}'."
+            exit_code=1
+        }
 }
 
 function link_python_runtime_into_python_farm() {
@@ -666,9 +666,9 @@ function build_runtimefarm_icarus_python3() {
         "# The pathname of the executable Python binary." \
         "PYTHONBIN='${path_to_python_farm}/bin/python${python_version}'" \
         >"${farm_path}/farm-info/path-py${python_full_version}" || {
-        exit_code=1
-        echo_error "Failed to create 'path-py${python_full_version}'."
-    }
+            exit_code=1
+            echo_error "Failed to create 'path-py${python_full_version}'."
+        }
 
     echo
 }
@@ -697,9 +697,9 @@ function pip_pip() {
         --ignore-installed \
         --report "${report_path}.${installation_type}" \
         pip || {
-        echo_error "Failed to cache [${installation_type}] dependencies graph."
-        exit_code=1
-    }
+            echo_error "Failed to cache [${installation_type}] dependencies graph."
+            exit_code=1
+        }
     echo
 
     if [[ "${installation_type}" == "build" ]]; then
@@ -708,9 +708,9 @@ function pip_pip() {
             --force-reinstall \
             --no-warn-script-location \
             pip || {
-            echo_error "Failed to install pip."
-            exit_code=1
-        }
+                echo_error "Failed to install pip."
+                exit_code=1
+            }
         echo
     elif [[ "${installation_type}" == "sync" ]]; then
         echo -e "${bold_green}${sparkles} Syncing pip${end}"
@@ -758,9 +758,9 @@ function pip_target_package() {
         --no-index \
         --find-links "${artifacts_root}/" \
         "${package_name_dashed}" || {
-        echo_error "Failed to cache [${installation_type}] dependencies graph."
-        exit_code=1
-    }
+            echo_error "Failed to cache [${installation_type}] dependencies graph."
+            exit_code=1
+        }
     echo
 
     if [[ "${installation_type}" == "build" ]]; then
@@ -773,9 +773,9 @@ function pip_target_package() {
             --no-index \
             --find-links "${artifacts_root}/" \
             "${package_name_dashed}" || {
-            echo_error "Failed to install ${package_name_dashed}."
-            exit_code=1
-        }
+                echo_error "Failed to install ${package_name_dashed}."
+                exit_code=1
+            }
         echo
     elif [[ "${installation_type}" == "sync" ]]; then
         echo_error "Sync unavailable for target packages."
@@ -812,9 +812,9 @@ function pip_tool_dependencies() {
             --ignore-installed \
             --report "${report_path}.${installation_type}" \
             --requirement "${project_root_dir_abs}/${requirements_path}" || {
-            echo_error "Failed to cache [${installation_type}] dependencies graph."
-            exit_code=1
-        }
+                echo_error "Failed to cache [${installation_type}] dependencies graph."
+                exit_code=1
+            }
         echo
 
         if [[ "${installation_type}" == "build" ]]; then
@@ -824,9 +824,9 @@ function pip_tool_dependencies() {
                 --no-compile \
                 --no-warn-script-location \
                 --requirement "${project_root_dir_abs}/${requirements_path}" || {
-                echo_error "Failed to install requirements ${requirements_path_basename}."
-                exit_code=1
-            }
+                    echo_error "Failed to install requirements ${requirements_path_basename}."
+                    exit_code=1
+                }
             echo
         elif [[ "${installation_type}" == "sync" ]]; then
             echo -e "${bold_green}${sparkles} Syncing ${requirements_path_basename}${end}"
@@ -872,9 +872,9 @@ function pip_run_dependencies() {
         --ignore-installed \
         --report "${report_path}.${installation_type}" \
         "${run_requirements_pyproject_toml[@]}" || {
-        echo_error "Failed to cache [${installation_type}] dependencies graph."
-        exit_code=1
-    }
+            echo_error "Failed to cache [${installation_type}] dependencies graph."
+            exit_code=1
+        }
     echo
 
     if [[ "${installation_type}" == "build" ]]; then
@@ -884,9 +884,9 @@ function pip_run_dependencies() {
             --no-compile \
             --no-warn-script-location \
             "${run_requirements_pyproject_toml[@]}" || {
-            echo_error "Failed to install pyproject.toml dependencies."
-            exit_code=1
-        }
+                echo_error "Failed to install pyproject.toml dependencies."
+                exit_code=1
+            }
         echo
     elif [[ "${installation_type}" == "sync" ]]; then
         echo -e "${bold_green}${sparkles} Syncing pyproject.toml dependencies${end}"
@@ -933,9 +933,9 @@ function pip_run_dependencies_legacy() {
             --ignore-installed \
             --report "${report_path}.${installation_type}" \
             --requirement "${project_root_dir_abs}/${requirements_path}" || {
-            echo_error "Failed to cache [${installation_type}] dependencies graph."
-            exit_code=1
-        }
+                echo_error "Failed to cache [${installation_type}] dependencies graph."
+                exit_code=1
+            }
         echo
 
         if [[ "${installation_type}" == "build" ]]; then
@@ -945,9 +945,9 @@ function pip_run_dependencies_legacy() {
                 --no-compile \
                 --no-warn-script-location \
                 --requirement "${project_root_dir_abs}/${requirements_path}" || {
-                echo_error "Failed to install requirements ${requirements_path_basename}."
-                exit_code=1
-            }
+                    echo_error "Failed to install requirements ${requirements_path_basename}."
+                    exit_code=1
+                }
             echo
         elif [[ "${installation_type}" == "sync" ]]; then
             echo -e "${bold_green}${sparkles} Syncing ${requirements_path_basename}${end}"
@@ -995,9 +995,9 @@ function pip_dev_dependencies() {
             --ignore-installed \
             --report "${report_path}.${installation_type}" \
             --requirement "${project_root_dir_abs}/${requirements_path}" || {
-            echo_error "Failed to cache [${installation_type}] dependencies graph."
-            exit_code=1
-        }
+                echo_error "Failed to cache [${installation_type}] dependencies graph."
+                exit_code=1
+            }
         echo
 
         if [[ "${installation_type}" == "build" ]]; then
@@ -1007,9 +1007,9 @@ function pip_dev_dependencies() {
                 --no-compile \
                 --no-warn-script-location \
                 --requirement "${project_root_dir_abs}/${requirements_path}" || {
-                echo_error "Failed to install requirements ${requirements_path_basename}."
-                exit_code=1
-            }
+                    echo_error "Failed to install requirements ${requirements_path_basename}."
+                    exit_code=1
+                }
             echo
         elif [[ "${installation_type}" == "sync" ]]; then
             echo -e "${bold_green}${sparkles} Syncing ${requirements_path_basename}${end}"
@@ -1049,9 +1049,9 @@ function write_python_packages_release_info() {
         "# your environments." \
         "" \
         >"${packages_file}" || {
-        echo_error "Failed to create 'packages-py${python_full_version}'."
-        exit_code=1
-    }
+            echo_error "Failed to create 'packages-py${python_full_version}'."
+            exit_code=1
+        }
 
     "${PYTHONBIN}" -m pip freeze --all >>"${packages_file}" || {
         echo_error "Failed to create 'packages-py${python_full_version}'."
@@ -1086,18 +1086,18 @@ function mark_farm_ready_icarus_python3() {
             "farm_name=${p_name}" \
             "farm_path=${farm_path}" \
             >"${farm_ready_file}" || {
-            echo_error "Failed to [${installation_type}] '${farm_ready_file}'."
-            exit_code=1
-        }
+                echo_error "Failed to [${installation_type}] '${farm_ready_file}'."
+                exit_code=1
+            }
     elif [[ "${installation_type}" == "sync" ]]; then
         printf '%s\n' \
             "" \
             "action=${installation_type}" \
             "timestamp=$(date -u '+%Y-%m-%dT%H:%M:%SZ')" \
             >>"${farm_ready_file}" || {
-            echo_error "Failed to [${installation_type}] '${farm_ready_file}'."
-            exit_code=1
-        }
+                echo_error "Failed to [${installation_type}] '${farm_ready_file}'."
+                exit_code=1
+            }
     else
         echo_error "Unknown installation type: '${installation_type}'"
         exit_code=1

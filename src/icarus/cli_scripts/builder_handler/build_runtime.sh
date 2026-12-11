@@ -293,9 +293,9 @@ function prerequisites_for_debian() {
 
     sudo -E apt-get -y -o DPkg::Lock::Timeout=600 update \
         >"${path_to_log_root}/prepare_os_linux.log" 2>&1 || {
-        echo_error "Failed to apt-get update."
-        exit_code=1
-    }
+            echo_error "Failed to apt-get update."
+            exit_code=1
+        }
 
     # NOTE: deliberately no blanket `apt-get upgrade` here (the yum branch
     # does one). Upgrading every package on each invocation risks kernel and
@@ -321,9 +321,9 @@ function prerequisites_for_debian() {
         build-essential \
         libc6-dev \
         >>"${path_to_log_root}/prepare_os_linux.log" 2>&1 || {
-        echo_error "Failed to apt-get install prerequisites."
-        exit_code=1
-    }
+            echo_error "Failed to apt-get install prerequisites."
+            exit_code=1
+        }
 }
 
 function prepare_sysroot_debian() {
@@ -411,9 +411,9 @@ function prepare_sysroot_debian() {
         "${path_to_sysroot}" \
         "http://deb.debian.org/debian" \
         >"${path_to_log_root}/prepare_sysroot_linux.log" 2>&1 || {
-        echo_error "Failed to bootstrap sysroot with mmdebstrap."
-        exit_code=1
-    }
+            echo_error "Failed to bootstrap sysroot with mmdebstrap."
+            exit_code=1
+        }
 }
 
 function debian_codename() {
@@ -469,9 +469,9 @@ function prerequisites_for_linux() {
         gzip \
         gcc \
         make >>"${path_to_log_root}/prepare_os_linux.log" 2>&1 || {
-        echo_error "Failed to yum install prerequisites."
-        exit_code=1
-    }
+            echo_error "Failed to yum install prerequisites."
+            exit_code=1
+        }
 }
 
 function prepare_sysroot_linux() {
@@ -507,9 +507,9 @@ function prepare_sysroot_linux() {
         gzip \
         gcc \
         make >"${path_to_log_root}/prepare_sysroot_linux.log" 2>&1 || {
-        echo_error "Failed to installroot."
-        exit_code=1
-    }
+            echo_error "Failed to installroot."
+            exit_code=1
+        }
 }
 
 function prepare_sysroot() {
@@ -640,8 +640,8 @@ function build_generic() {
         # case 4 - the file is not there and there is no lock.
         #        - acquire the lock and download.
 
-        if [[ -f "${path_to_cache_root}/${package_dir_name}/${package_download_filename}" &&
-            ! -d "${path_to_cache_root}/${package_dir_name}/${package_download_filename}.lock" ]]; then
+        if [[ -f "${path_to_cache_root}/${package_dir_name}/${package_download_filename}"
+            && ! -d "${path_to_cache_root}/${package_dir_name}/${package_download_filename}.lock" ]]; then
             # File exists, assume download complete
             echo
             echo_time
@@ -1183,9 +1183,9 @@ function build_debian_base_dependencies() {
         "${path_to_linux_dependencies_root}" \
         "http://deb.debian.org/debian" \
         >"${path_to_log_root}/build_linux_base_dependencies.log" 2>&1 || {
-        echo_error "Failed to extract Debian dependencies with mmdebstrap."
-        exit_code=1
-    }
+            echo_error "Failed to extract Debian dependencies with mmdebstrap."
+            exit_code=1
+        }
 
     # Same allowlist as the yum branch, plus the two libraries that only
     # exist as separate packages on Debian (see the package list above).
@@ -1355,9 +1355,9 @@ function build_linux_base_dependencies() {
         libxcb-devel \
         libXau-devel \
         libXdmcp-devel >"${path_to_log_root}/build_linux_base_dependencies.log" 2>&1 || {
-        echo_error "Failed to installroot."
-        exit_code=1
-    }
+            echo_error "Failed to installroot."
+            exit_code=1
+        }
 
     local -a libs=(
         "X11"
@@ -2171,9 +2171,9 @@ function check_python_build_logs() {
         "${path_to_log_root}/Python-${python_full_version}.configure.log" \
         "${path_to_log_root}/Python-${python_full_version}.make.log" \
         "${path_to_log_root}/Python-${python_full_version}.install.log" && {
-        echo_error "Found errors in build logs."
-        exit_code=1
-    }
+            echo_error "Found errors in build logs."
+            exit_code=1
+        }
 
     echo -e "done!"
     echo
@@ -3068,9 +3068,9 @@ function push_gh_release() {
         --title "" \
         --notes "" \
         "${python_builds}/${python_pkg_full_name}" || {
-        echo_error "Failed to push GitHub Release for '${python_pkg_name}'."
-        exit_code=1
-    }
+            echo_error "Failed to push GitHub Release for '${python_pkg_name}'."
+            exit_code=1
+        }
     echo -e "done!"
     echo
 }
