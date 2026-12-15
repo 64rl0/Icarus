@@ -3088,7 +3088,10 @@ function set_ownership() {
     local u g
 
     u="${SUDO_USER}"
-    g="$(groups "${u}" | awk '{print $1}')"
+    # The user's primary group. It is not always named after the user: on
+    # a managed host it is a shared group, and `groups <user>` on Linux
+    # prints "<user> : <groups>", so its first word is the user name.
+    g="$(id -gn "${u}")"
 
     sudo chown -R "${u}":"${g}" "${python_version_build_root}" || {
         echo_error "Failed to set ownership for '${python_version_build_root}'."
