@@ -490,6 +490,21 @@ function prepare_sysroot_linux() {
         exit_code=1
     }
 
+    # This is only needed on AL2: yum 3 reads the /etc/yum/vars variables
+    # from the installroot, not from the host (dnf does read the host's).
+    # A fresh installroot has none, so every repo whose URL uses one is
+    # rejected and yum is left with no package to install.
+    if [[ "${platform_identifier}" == *'amzn2-'* ]]; then
+        mkdir -p "${path_to_sysroot}/etc/yum" || {
+            echo_error "Failed to create '${path_to_sysroot}/etc/yum'."
+            exit_code=1
+        }
+        cp -a /etc/yum/vars "${path_to_sysroot}/etc/yum/" || {
+            echo_error "Failed to copy '/etc/yum/vars'."
+            exit_code=1
+        }
+    fi
+
     echo -e "Redirecting output to '${path_to_log_root}/prepare_sysroot_linux.log'"
     sudo yum --releasever=latest \
         --installroot="${path_to_sysroot}" \
@@ -1307,6 +1322,19 @@ function build_linux_base_dependencies() {
         echo_error "Failed to create creates the empty RPM database."
         exit_code=1
     }
+
+    # This is only needed on AL2: same as in prepare_sysroot_linux, yum 3
+    # needs the host's /etc/yum/vars inside the installroot.
+    if [[ "${platform_identifier}" == *'amzn2-'* ]]; then
+        mkdir -p "${path_to_linux_dependencies_root}/etc/yum" || {
+            echo_error "Failed to create '${path_to_linux_dependencies_root}/etc/yum'."
+            exit_code=1
+        }
+        cp -a /etc/yum/vars "${path_to_linux_dependencies_root}/etc/yum/" || {
+            echo_error "Failed to copy '/etc/yum/vars'."
+            exit_code=1
+        }
+    fi
 
     # No-PCRE1 handling, mirroring build_debian_base_dependencies: PCRE1 is
     # EOL and RHEL/CS 10 removed it entirely (pcre2 only), the same removal
