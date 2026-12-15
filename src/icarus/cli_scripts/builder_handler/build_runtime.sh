@@ -494,6 +494,19 @@ function prepare_sysroot_linux() {
     # from the installroot, not from the host (dnf does read the host's).
     # A fresh installroot has none, so every repo whose URL uses one is
     # rejected and yum is left with no package to install.
+    #
+    # Once it can read them, yum sees every repo enabled on the host, so
+    # the installroot is also limited to amzn2-core, the only repo these
+    # packages need. That is required, not cosmetic: a fresh installroot
+    # has no GPG key in its rpmdb, and yum then refuses to run if any
+    # enabled repo has gpgcheck on but no gpgkey. amzn2-core has its own
+    # gpgkey, and host-only repos stay out of the runtime.
+    #
+    # The release is 2 on AL2, not latest: a fresh installroot cannot
+    # detect it, and the public AL2 mirrors only serve /2/ (latest is a
+    # 403). The internal repo URLs do not use the release at all.
+    local releasever="latest"
+    local -a al2_repo_opts=()
     if [[ "${platform_identifier}" == *'amzn2-'* ]]; then
         mkdir -p "${path_to_sysroot}/etc/yum" || {
             echo_error "Failed to create '${path_to_sysroot}/etc/yum'."
@@ -503,11 +516,14 @@ function prepare_sysroot_linux() {
             echo_error "Failed to copy '/etc/yum/vars'."
             exit_code=1
         }
+        al2_repo_opts=("--disablerepo=*" "--enablerepo=amzn2-core")
+        releasever="2"
     fi
 
     echo -e "Redirecting output to '${path_to_log_root}/prepare_sysroot_linux.log'"
-    sudo yum --releasever=latest \
+    sudo yum --releasever="${releasever}" \
         --installroot="${path_to_sysroot}" \
+        "${al2_repo_opts[@]}" \
         --setopt=install_weak_deps=False \
         --setopt=tsflags=nodocs \
         -y install \
@@ -1324,7 +1340,10 @@ function build_linux_base_dependencies() {
     }
 
     # This is only needed on AL2: same as in prepare_sysroot_linux, yum 3
-    # needs the host's /etc/yum/vars inside the installroot.
+    # needs the host's /etc/yum/vars inside the installroot, the
+    # installroot is limited to the amzn2-core repo, and the release is 2.
+    local releasever="latest"
+    local -a al2_repo_opts=()
     if [[ "${platform_identifier}" == *'amzn2-'* ]]; then
         mkdir -p "${path_to_linux_dependencies_root}/etc/yum" || {
             echo_error "Failed to create '${path_to_linux_dependencies_root}/etc/yum'."
@@ -1334,6 +1353,8 @@ function build_linux_base_dependencies() {
             echo_error "Failed to copy '/etc/yum/vars'."
             exit_code=1
         }
+        al2_repo_opts=("--disablerepo=*" "--enablerepo=amzn2-core")
+        releasever="2"
     fi
 
     # No-PCRE1 handling, mirroring build_debian_base_dependencies: PCRE1 is
@@ -1354,7 +1375,8 @@ function build_linux_base_dependencies() {
 
     echo -e "Redirecting output to '${path_to_log_root}/build_linux_base_dependencies.log'"
     sudo yum --installroot="${path_to_linux_dependencies_root}" \
-        --releasever=latest \
+        --releasever="${releasever}" \
+        "${al2_repo_opts[@]}" \
         --setopt=install_weak_deps=False \
         --setopt=tsflags=nodocs \
         -y install \
